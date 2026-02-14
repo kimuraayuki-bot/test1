@@ -1,26 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f5ef;
+  --foreground: #1e293b;
+  --brand: #0f766e;
+  --brand-dark: #115e59;
+  --accent: #f97316;
+  --card: #fffcf6;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-noto-sans-jp);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-noto-sans-jp), sans-serif;
+}
+
+.panel {
+  @apply rounded-2xl border border-slate-200 bg-[var(--card)] p-6 shadow-[0_10px_30px_rgba(15,23,42,0.08)];
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-lg bg-[var(--brand)] px-4 py-2 font-medium text-white transition hover:bg-[var(--brand-dark)];
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800 transition hover:bg-slate-100;
+}
+
+.nav-link {
+  @apply rounded px-2 py-1 text-slate-200 transition hover:bg-slate-800;
+}
+
+.field {
+  @apply mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-[var(--brand)] focus:outline-none;
+}
+
+.label {
+  @apply block text-sm font-medium text-slate-700;
 }

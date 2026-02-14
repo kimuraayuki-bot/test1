@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# SNS利益化テンプレ会員（MVP）
 
-## Getting Started
+Next.js + Supabase + Stripe で構築した登録制Webアプリです。
 
-First, run the development server:
+## 機能
+
+- メール認証（新規登録 / ログイン）
+- 月額サブスク（\2,980、7日無料トライアル）
+- Stripe Checkout + Webhook
+- サブスク状態ベースのアクセス制御
+- 会員限定テンプレ閲覧
+- 管理画面テンプレCRUD
+- FAQ / 特商法 / プライバシーポリシー
+
+## セットアップ
+
+1. 依存インストール
+
+```bash
+npm install
+```
+
+2. 環境変数を設定
+
+`.env.example` を `.env.local` にコピーして値を設定してください。
+
+```bash
+cp .env.example .env.local
+```
+
+3. Supabase SQL適用
+
+`supabase/schema.sql` を Supabase SQL Editor で実行してください。
+
+4. Stripe設定
+
+- `STRIPE_PRICE_ID` に月額プランの Price ID を設定
+- Webhook endpoint を `POST /api/stripe/webhook` に向ける
+- 署名シークレットを `STRIPE_WEBHOOK_SECRET` に設定
+
+5. 開発起動
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 管理者付与
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+初期ユーザーを管理者にする場合:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sql
+update public.profiles
+set role = 'admin'
+where email = 'your-admin-email@example.com';
+```
 
-## Learn More
+## テスト観点
 
-To learn more about Next.js, take a look at the following resources:
+- 未ログインで `/dashboard` `/templates` `/admin` にアクセスできない
+- 課金前ユーザーが `/templates` にアクセスすると `/pricing` に飛ぶ
+- Checkout完了後に `subscriptions.status` が `trialing` になる
+- `customer.subscription.updated/deleted` で状態同期される
+- 管理者のみ `/admin/templates` でCRUD可能
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## デプロイ
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Web: Vercel
+- DB/Auth: Supabase
+- 決済: Stripe
 
-## Deploy on Vercel
+本番では `NEXT_PUBLIC_SITE_URL` を本番ドメインへ変更してください。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
